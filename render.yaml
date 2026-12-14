@@ -15,7 +15,8 @@ services:
       - key: APP_ENV
         value: production
       - key: DATABASE_URL
-        value: sqlite:///data/medicall.db
+        # /tmp is writable on Render's free tier but intentionally ephemeral.
+        value: sqlite:////tmp/medicall.db
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
       - key: ELEVENLABS_STT_MODEL

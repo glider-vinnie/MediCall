@@ -83,7 +83,7 @@ MediCall is deployed as two services: a FastAPI/Pipecat backend on Render and th
 
 ### Free-tier limitations
 
-The included Blueprint is deliberately configured for Render's free tier. Render can sleep after inactivity, its filesystem is ephemeral, and the SQLite appointment database can be lost on a restart or redeploy. The free-tier backend is appropriate for a demo, not production healthcare operations. For production, use an always-on paid service and migrate appointment data to managed PostgreSQL before supporting real callers.
+The included Blueprint is deliberately configured for Render's free tier. Render can sleep after inactivity, its filesystem is ephemeral, and the SQLite appointment database is stored in `/tmp` and can be lost on a restart or redeploy. The free-tier backend is appropriate for a demo, not production healthcare operations. For production, use an always-on paid service and migrate appointment data to managed PostgreSQL before supporting real callers.
 
 ### 2. Deploy the dashboard on Vercel
 
