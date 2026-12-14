@@ -68,11 +68,11 @@ Vite prints the local dashboard URL, normally `http://127.0.0.1:5173`.
 
 ## Production deployment
 
-MediCall is deployed as two services: a persistent FastAPI/Pipecat backend on Render and the Vite dashboard on Vercel. The repository includes [`render.yaml`](render.yaml) for the backend; it deliberately declares provider values as protected, dashboard-supplied variables and contains no secrets.
+MediCall is deployed as two services: a FastAPI/Pipecat backend on Render and the Vite dashboard on Vercel. The repository includes [`render.yaml`](render.yaml) for the backend; it deliberately declares provider values as protected, dashboard-supplied variables and contains no secrets.
 
 ### 1. Deploy the API on Render
 
-1. In Render, create a Blueprint from this GitHub repository and select the `main` branch. The Blueprint creates the `medicall-api` web service with a persistent disk at `/var/data` for SQLite.
+1. In Render, create a Blueprint from this GitHub repository and select the `main` branch. The included Blueprint uses Render's free web-service tier for a public demo.
 2. Before its first production deploy, set these protected environment variables in Render:
    - `GEMINI_API_KEY`
    - `ELEVENLABS_API_KEY`
@@ -81,7 +81,9 @@ MediCall is deployed as two services: a persistent FastAPI/Pipecat backend on Re
    - `VOICE_ICE_SERVERS` — production STUN/TURN URLs. A TURN service with credentials is required for reliable browser calls across restrictive NATs.
 3. After deployment, verify `https://<render-service>.onrender.com/api/health` returns an OK response. Keep the Render service on an always-on plan; sleeping instances are not suitable for production voice calls.
 
-The included Blueprint intentionally uses a persistent disk and a single backend instance because SQLite cannot safely serve multiple application instances. For multi-instance or higher-availability production use, migrate the appointment database to managed PostgreSQL first.
+### Free-tier limitations
+
+The included Blueprint is deliberately configured for Render's free tier. Render can sleep after inactivity, its filesystem is ephemeral, and the SQLite appointment database can be lost on a restart or redeploy. The free-tier backend is appropriate for a demo, not production healthcare operations. For production, use an always-on paid service and migrate appointment data to managed PostgreSQL before supporting real callers.
 
 ### 2. Deploy the dashboard on Vercel
 

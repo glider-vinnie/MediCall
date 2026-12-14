@@ -3,21 +3,19 @@ services:
     name: medicall-api
     runtime: python
     rootDir: services/api
-    plan: starter
+    # Free tier is suitable for a public demo only. It can sleep when idle and
+    # has no persistent disk, so appointment data is reset on redeploy/restart.
+    plan: free
     buildCommand: pip install .
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
-    disk:
-      name: medicall-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.10
       - key: APP_ENV
         value: production
       - key: DATABASE_URL
-        value: sqlite:////var/data/medicall.db
+        value: sqlite:///data/medicall.db
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
       - key: ELEVENLABS_STT_MODEL
