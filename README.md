@@ -66,6 +66,32 @@ pnpm run dev
 
 Vite prints the local dashboard URL, normally `http://127.0.0.1:5173`.
 
+## Production deployment
+
+MediCall is deployed as two services: a persistent FastAPI/Pipecat backend on Render and the Vite dashboard on Vercel. The repository includes [`render.yaml`](render.yaml) for the backend; it deliberately declares provider values as protected, dashboard-supplied variables and contains no secrets.
+
+### 1. Deploy the API on Render
+
+1. In Render, create a Blueprint from this GitHub repository and select the `main` branch. The Blueprint creates the `medicall-api` web service with a persistent disk at `/var/data` for SQLite.
+2. Before its first production deploy, set these protected environment variables in Render:
+   - `GEMINI_API_KEY`
+   - `ELEVENLABS_API_KEY`
+   - `ELEVENLABS_VOICE_ID`
+   - `CORS_ORIGINS` — the exact Vercel production URL, for example `https://medicall.example.vercel.app`
+   - `VOICE_ICE_SERVERS` — production STUN/TURN URLs. A TURN service with credentials is required for reliable browser calls across restrictive NATs.
+3. After deployment, verify `https://<render-service>.onrender.com/api/health` returns an OK response. Keep the Render service on an always-on plan; sleeping instances are not suitable for production voice calls.
+
+The included Blueprint intentionally uses a persistent disk and a single backend instance because SQLite cannot safely serve multiple application instances. For multi-instance or higher-availability production use, migrate the appointment database to managed PostgreSQL first.
+
+### 2. Deploy the dashboard on Vercel
+
+1. Import the same GitHub repository into Vercel.
+2. Set the Vercel project root directory to `apps/web`. Vercel detects Vite and builds the dashboard with `pnpm run build`.
+3. Add `VITE_API_URL` to Vercel's **Production** environment, with the public Render API origin only, for example `https://<render-service>.onrender.com` (no trailing slash).
+4. Deploy, then update Render's `CORS_ORIGINS` with the final Vercel URL and redeploy the API.
+
+`VITE_API_URL` is public browser configuration, not a secret. Gemini and ElevenLabs credentials belong only in Render. Changing a Vercel environment variable requires a fresh Vercel deployment.
+
 ## Backend API
 
 - `GET /api/health` — service health and the effective voice mode (`live` only when all required server-side provider settings are present).

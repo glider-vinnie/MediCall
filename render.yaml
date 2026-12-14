@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: medicall-api
+    runtime: python
+    rootDir: services/api
+    plan: starter
+    buildCommand: pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    disk:
+      name: medicall-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////var/data/medicall.db
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: ELEVENLABS_STT_MODEL
+        value: scribe_v2_realtime
+      - key: ELEVENLABS_TTS_MODEL
+        value: eleven_flash_v2_5
+      - key: VOICE_LANGUAGE
+        value: en
+      # Set these in Render's protected environment-variable UI. Do not commit values.
+      - key: CORS_ORIGINS
+        sync: false
+      - key: VOICE_ICE_SERVERS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_VOICE_ID
+        sync: false
